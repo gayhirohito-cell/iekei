@@ -1,0 +1,66 @@
+[
+  {
+    "id": "us_m1a2_abrams",
+    "weaponId": "120mm_m256",
+    "name": "M1A2 Abrams",
+    "nation": "USA",
+    "br": 11.7,
+    "hasThermal": true,
+    "hasStabilizer": true,
+    "ammo": [
+      "APFSDS",
+      "HEAT-FS"
+    ],
+    "armorThickness": 0,
+    "maxPenetration": 0,
+    "imageUrl": "https://raw.githubusercontent.com/gszabi99/War-Thunder-Datamine/master/gui.vromfs.bin_u/gui/icons/units/us_m1a2_abrams.png"
+  },
+  {
+    "id": "germ_leopard_2a6",
+    "weaponId": "120mm_l55",
+    "name": "Leopard 2A6",
+    "nation": "Germany",
+    "br": 11.7,
+    "hasThermal": true,
+    "hasStabilizer": true,
+    "ammo": [
+      "APFSDS",
+      "HEAT-FS"
+    ],
+    "armorThickness": 0,
+    "maxPenetration": 0,
+    "imageUrl": "https://raw.githubusercontent.com/gszabi99/War-Thunder-Datamine/master/gui.vromfs.bin_u/gui/icons/units/germ_leopard_2a6.png"
+  },
+  {
+    "id": "jp_type_10",
+    "weaponId": "120mm_type10",
+    "name": "Type 10",
+    "nation": "Japan",
+    "br": 11.7,
+    "hasThermal": true,
+    "hasStabilizer": true,
+    "ammo": [
+      "APFSDS"
+    ],
+    "armorThickness": 0,
+    "maxPenetration": 0,
+    "imageUrl": "https://raw.githubusercontent.com/gszabi99/War-Thunder-Datamine/master/gui.vromfs.bin_u/gui/icons/units/jp_type_10.png"
+  },
+  {
+    "id": "ussr_t_90a",
+    "weaponId": "125mm_2a46m_5",
+    "name": "T-90A",
+    "nation": "USSR",
+    "br": 10.7,
+    "hasThermal": true,
+    "hasStabilizer": true,
+    "ammo": [
+      "APFSDS",
+      "ATGM",
+      "HE"
+    ],
+    "armorThickness": 0,
+    "maxPenetration": 0,
+    "imageUrl": "https://raw.githubusercontent.com/gszabi99/War-Thunder-Datamine/master/gui.vromfs.bin_u/gui/icons/units/ussr_t_90a.png"
+  }
+]
