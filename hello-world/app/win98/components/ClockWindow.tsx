@@ -2,134 +2,230 @@
 
 import React, { useState, useEffect } from 'react';
 
-type ClockProps = {
+type Props = {
   onClose: (e: React.MouseEvent) => void;
   onFocus: () => void;
   zIndexClass: string;
   titleBarClass: string;
+  onMinimize?: (e: React.MouseEvent) => void;
 };
 
-export default function ClockWindow({ onClose, onFocus, zIndexClass, titleBarClass }: ClockProps) {
-  const [time, setTime] = useState(new Date());
-  const [displayMode, setDisplayMode] = useState<'analog' | 'digital'>('analog');
+export default function ClockWindow({ onClose, onFocus, zIndexClass, titleBarClass, onMinimize }: Props) {
+  const [now, setNow] = useState<Date | null>(null);
+  const [isAnalog, setIsAnalog] = useState(true);
+  const [showDate, setShowDate] = useState(true);
+  const [showSeconds, setShowSeconds] = useState(true);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
-  // 1秒ごとに時刻を更新
   useEffect(() => {
-    const timer = setInterval(() => setTime(new Date()), 1000);
+    setNow(new Date());
+    const timer = setInterval(() => {
+      setNow(new Date());
+    }, 1000);
     return () => clearInterval(timer);
   }, []);
 
-  // アナログ時計の針の角度
-  const secondsDegrees = time.getSeconds() * 6;
-  const minutesDegrees = time.getMinutes() * 6 + time.getSeconds() * 0.1;
-  const hoursDegrees = (time.getHours() % 12) * 30 + time.getMinutes() * 0.5;
+  const hours = now ? now.getHours() : 0;
+  const minutes = now ? now.getMinutes() : 0;
+  const seconds = now ? now.getSeconds() : 0;
 
-  // 各種文字列のフォーマット
-  const dateString = `${time.getFullYear()}年 ${time.getMonth() + 1}月 ${time.getDate()}日`;
-  
-  // ローカル時刻 (HH:MM:SS)
-  const localTimeString = time.toLocaleTimeString('ja-JP', { 
-    hour: '2-digit', minute: '2-digit', second: '2-digit' 
-  });
-  
-  // 世界標準時 (UTC: HH:MM:SS)
-  const pad = (n: number) => n.toString().padStart(2, '0');
-  const utcTimeString = `${pad(time.getUTCHours())}:${pad(time.getUTCMinutes())}:${pad(time.getUTCSeconds())}`;
+  // アナログ時計の針の角度計算
+  const secondDeg = seconds * 6;
+  const minuteDeg = minutes * 6 + seconds * 0.1;
+  const hourDeg = (hours % 12) * 30 + minutes * 0.5;
+
+  const formattedDate = now
+    ? `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`
+    : '----/--/--';
+
+  const formattedTime = now
+    ? showSeconds
+      ? `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+      : `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
+    : '--:--:--';
 
   return (
-    <div onClick={onFocus} className={`absolute top-[15%] left-[60%] w-[340px] win98-border p-[2px] flex flex-col bg-[#c0c0c0] ${zIndexClass}`}>
+    <div
+      onClick={() => {
+        onFocus();
+        if (isSettingsOpen) setIsSettingsOpen(false);
+      }}
+      className={`w-[240px] win98-border p-[2px] flex flex-col bg-[#c0c0c0] shadow-md ${zIndexClass}`}
+    >
       {/* タイトルバー */}
-      <div className={`flex justify-between items-center px-1 py-[2px] ${titleBarClass}`}>
+      <div className={`flex justify-between items-center px-1 py-[2px] handle cursor-move ${titleBarClass}`}>
         <div className="flex items-center gap-1">
           <img src="https://win98icons.alexmeub.com/icons/png/time_and_date-1.png" className="w-4 h-4" alt="icon" />
-          <span className="font-bold text-xs tracking-wider">日付と時刻のプロパティ</span>
+          <span className="font-bold text-xs tracking-wider">クロック</span>
         </div>
-        <button onClick={onClose} className="w-[16px] h-[14px] win98-border text-black flex items-center justify-center font-bold pb-1" style={{fontSize: '10px'}}>×</button>
+        <div className="flex gap-[2px]" onMouseDown={(e) => e.stopPropagation()}>
+          {onMinimize && (
+            <button
+              onClick={onMinimize}
+              title="最小化（非表示）"
+              className="w-[16px] h-[14px] win98-border text-black flex items-center justify-center font-bold pb-1"
+              style={{ fontSize: '10px' }}
+            >
+              _
+            </button>
+          )}
+          <button
+            onClick={onClose}
+            title="閉じる"
+            className="w-[16px] h-[14px] win98-border text-black flex items-center justify-center font-bold pb-1"
+            style={{ fontSize: '10px' }}
+          >
+            ×
+          </button>
+        </div>
       </div>
 
-      <div className="p-3">
-        {/* タブ風のUI */}
-        <div className="flex text-xs mb-[-1px] relative z-10 pl-1">
-          <div className="bg-[#c0c0c0] border-t border-l border-white border-r border-r-black border-b border-b-[#c0c0c0] px-2 py-1 relative -bottom-[1px]">日付と時刻</div>
-          <div className="border-t border-l border-white border-r border-r-black border-b border-b-black px-2 py-1 mt-[2px]">タイム ゾーン</div>
-        </div>
-        
-        <div className="win98-border p-4 flex justify-between gap-4">
-          {/* 左側：カレンダー風表示 */}
-          <div className="flex flex-col items-center flex-1">
-            <span className="text-xs mb-2">日付(D)</span>
-            <div className="win98-inset bg-white w-full h-[120px] flex flex-col items-center justify-center border-black">
-              <span className="text-sm font-bold text-black">{time.getFullYear()}年 {time.getMonth() + 1}月</span>
-              <span className="text-5xl font-bold text-[#000080] mt-1">{time.getDate()}</span>
-            </div>
-            <span className="text-xs mt-2 text-center text-[#808080]">{dateString}</span>
+      {/* メニューバー */}
+      <div className="flex text-[11px] text-black px-2 py-[2px] gap-3 border-b border-[#808080] shadow-[0_1px_0_#fff] relative">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setIsSettingsOpen((prev) => !prev);
+          }}
+          className={`px-1 cursor-pointer ${
+            isSettingsOpen ? 'bg-[#000080] text-white' : 'hover:bg-[#000080] hover:text-white'
+          }`}
+        >
+          設定(<span className="underline">S</span>)
+        </button>
+
+        {isSettingsOpen && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute top-full left-1 mt-[1px] w-[150px] win98-border bg-[#c0c0c0] p-[2px] z-50 shadow-md text-xs text-black"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                setIsAnalog(true);
+                setIsSettingsOpen(false);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-[#000080] hover:text-white flex items-center gap-1"
+            >
+              <span className="w-3 inline-block">{isAnalog ? '✓' : ''}</span>
+              <span>アナログ(A)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsAnalog(false);
+                setIsSettingsOpen(false);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-[#000080] hover:text-white flex items-center gap-1"
+            >
+              <span className="w-3 inline-block">{!isAnalog ? '✓' : ''}</span>
+              <span>デジタル(D)</span>
+            </button>
+
+            <div className="border-t border-[#808080] border-b border-b-white my-1"></div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowDate((prev) => !prev);
+                setIsSettingsOpen(false);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-[#000080] hover:text-white flex items-center gap-1"
+            >
+              <span className="w-3 inline-block">{showDate ? '✓' : ''}</span>
+              <span>日付の表示(T)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowSeconds((prev) => !prev);
+                setIsSettingsOpen(false);
+              }}
+              className="w-full text-left px-2 py-1 hover:bg-[#000080] hover:text-white flex items-center gap-1"
+            >
+              <span className="w-3 inline-block">{showSeconds ? '✓' : ''}</span>
+              <span>秒の表示(E)</span>
+            </button>
           </div>
+        )}
+      </div>
 
-          {/* 右側：時計と切り替え */}
-          <div className="flex flex-col items-center flex-1">
-            <span className="text-xs mb-2">時刻(T)</span>
-            
-            {/* 表示モードの切り替え */}
-            <div className="flex gap-2 text-[11px] mb-2">
-              <label className="flex items-center gap-1 cursor-pointer">
-                <input 
-                  type="radio" 
-                  name="clockMode" 
-                  checked={displayMode === 'analog'} 
-                  onChange={() => setDisplayMode('analog')} 
-                />
-                アナログ
-              </label>
-              <label className="flex items-center gap-1 cursor-pointer">
-                <input 
-                  type="radio" 
-                  name="clockMode" 
-                  checked={displayMode === 'digital'} 
-                  onChange={() => setDisplayMode('digital')} 
-                />
-                デジタル
-              </label>
-            </div>
+      {/* 時計表示本体 */}
+      <div className="p-3 flex flex-col items-center justify-center bg-[#c0c0c0]">
+        {isAnalog ? (
+          <div className="w-[150px] h-[150px] rounded-full win98-inset bg-[#c0c0c0] flex items-center justify-center p-1">
+            <svg viewBox="0 0 120 120" className="w-full h-full">
+              {/* 12時間目盛り（Win98風のシアン/黒ドット） */}
+              {Array.from({ length: 12 }).map((_, i) => {
+                const angle = (i * 30 * Math.PI) / 180;
+                const x = 60 + 48 * Math.sin(angle);
+                const y = 60 - 48 * Math.cos(angle);
+                const isMajor = i % 3 === 0;
+                return (
+                  <rect
+                    key={i}
+                    x={x - (isMajor ? 2.5 : 1.5)}
+                    y={y - (isMajor ? 2.5 : 1.5)}
+                    width={isMajor ? 5 : 3}
+                    height={isMajor ? 5 : 3}
+                    fill={isMajor ? '#008080' : '#000000'}
+                  />
+                );
+              })}
 
-            {/* 時計本体 */}
-            <div className="h-[100px] flex items-center justify-center">
-              {displayMode === 'analog' ? (
-                <div className="relative w-[90px] h-[90px] rounded-full border-2 border-[#808080] bg-white shadow-[inset_2px_2px_4px_rgba(0,0,0,0.3)]">
-                  {/* 時針 */}
-                  <div className="absolute w-[4px] h-[25px] bg-black bottom-[50%] left-[calc(50%-2px)] origin-bottom" style={{ transform: `rotate(${hoursDegrees}deg)` }} />
-                  {/* 分針 */}
-                  <div className="absolute w-[2px] h-[35px] bg-black bottom-[50%] left-[calc(50%-1px)] origin-bottom" style={{ transform: `rotate(${minutesDegrees}deg)` }} />
-                  {/* 秒針 */}
-                  <div className="absolute w-[1px] h-[40px] bg-red-600 bottom-[50%] left-[calc(50%-0.5px)] origin-bottom" style={{ transform: `rotate(${secondsDegrees}deg)` }} />
-                  <div className="absolute w-[6px] h-[6px] bg-black rounded-full top-[calc(50%-3px)] left-[calc(50%-3px)]" />
-                </div>
-              ) : (
-                <div className="win98-inset bg-black w-[100px] h-[40px] flex items-center justify-center">
-                  <span className="text-[#00ff00] font-mono text-lg font-bold tracking-widest">{localTimeString}</span>
-                </div>
+              {/* 時針 */}
+              <line
+                x1="60"
+                y1="60"
+                x2="60"
+                y2="30"
+                stroke="#000000"
+                strokeWidth="3"
+                strokeLinecap="square"
+                transform={`rotate(${hourDeg} 60 60)`}
+              />
+
+              {/* 分針 */}
+              <line
+                x1="60"
+                y1="60"
+                x2="60"
+                y2="18"
+                stroke="#000000"
+                strokeWidth="2"
+                strokeLinecap="square"
+                transform={`rotate(${minuteDeg} 60 60)`}
+              />
+
+              {/* 秒針 */}
+              {showSeconds && (
+                <line
+                  x1="60"
+                  y1="68"
+                  x2="60"
+                  y2="14"
+                  stroke="#008080"
+                  strokeWidth="1.2"
+                  transform={`rotate(${secondDeg} 60 60)`}
+                />
               )}
-            </div>
 
-            <div className="win98-inset bg-white px-2 py-1 mt-2 flex items-center justify-center w-full">
-              <span className="text-xs font-bold font-mono">{localTimeString}</span>
-            </div>
+              {/* 中心軸 */}
+              <circle cx="60" cy="60" r="3" fill="#000000" />
+            </svg>
           </div>
-        </div>
-
-        {/* 世界標準時 (UTC) の表示枠 */}
-        <div className="mt-3 win98-border p-2 bg-[#dfdfdf] flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <img src="https://win98icons.alexmeub.com/icons/png/world-1.png" className="w-5 h-5" alt="world" />
-            <span className="text-xs">世界標準時 (UTC)</span>
+        ) : (
+          <div className="w-full win98-inset bg-white py-4 px-2 text-center font-mono text-2xl font-bold text-black tracking-wider">
+            {formattedTime}
           </div>
-          <span className="text-sm font-mono font-bold">{utcTimeString}</span>
-        </div>
+        )}
 
-        <div className="flex justify-end gap-2 mt-3">
-          <button className="win98-border px-4 py-1 text-xs outline-none focus:border-black focus:border-dotted focus:border-[1px]" onClick={onClose}>OK</button>
-          <button className="win98-border px-4 py-1 text-xs outline-none focus:border-black focus:border-dotted focus:border-[1px]" onClick={onClose}>キャンセル</button>
-          <button className="win98-border px-4 py-1 text-xs text-[#808080] cursor-default">適用(A)</button>
-        </div>
+        {showDate && (
+          <div className="mt-2.5 text-xs font-mono text-black bg-[#c0c0c0] px-2 py-0.5 border border-[#808080] border-r-white border-b-white">
+            {formattedDate}
+          </div>
+        )}
       </div>
     </div>
   );

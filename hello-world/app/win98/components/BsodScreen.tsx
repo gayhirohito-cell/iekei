@@ -1,25 +1,52 @@
 'use client';
-import React from 'react';
 
-type Props = {
+import React, { useEffect } from 'react';
+
+type BsodProps = {
   onRecover: () => void;
 };
 
-export default function BsodScreen({ onRecover }: Props) {
+export default function BsodScreen({ onRecover }: BsodProps) {
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      e.preventDefault();
+      onRecover();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onRecover]);
+
   return (
-    <div 
-      className="fixed inset-0 bg-[#0000AA] text-white font-mono z-[9999] flex flex-col p-10 cursor-none select-none"
-      onClick={onRecover} // 画面クリックで復旧できるようにしておく
+    <div
+      onClick={onRecover}
+      className="fixed inset-0 z-[9999] bg-[#0000aa] text-white flex flex-col items-center justify-center p-6 select-none cursor-pointer"
+      style={{ fontFamily: "'Courier New', Consolas, monospace" }}
     >
-      <div className="bg-white text-[#0000AA] px-2 py-1 mx-auto font-bold mb-8">
-        Windows
+      <div className="max-w-[640px] w-full flex flex-col items-center">
+        {/* 反転タイトルバッジ */}
+        <div className="bg-[#aaaaaa] text-[#0000aa] font-bold px-3 py-0.5 text-sm mb-8 tracking-wider">
+          Windows
+        </div>
+
+        {/* エラーメッセージ本文 */}
+        <div className="w-full text-sm sm:text-base leading-relaxed space-y-5 font-bold">
+          <p>
+            重大な例外 0E が 0028:C0011E36 の VXD VMM(01) + 00010E36 で発生しました。
+            現在のアプリケーションは強制終了されます。
+          </p>
+
+          <ul className="space-y-2 pl-4">
+            <li>* 画面をクリックするか、いずれかのキーを押すと現在のアプリケーションを終了してデスクトップへ戻ります。</li>
+            <li>
+              * もう一度 CTRL+ALT+DEL キーを押すとコンピュータを再起動します。この操作を行うと、保存されていないデータはすべて失われます。
+            </li>
+          </ul>
+
+          <p className="text-center pt-6 animate-pulse">
+            続行するには画面をクリックするか、いずれかのキーを押してください _
+          </p>
+        </div>
       </div>
-      <p className="mb-4">A fatal exception 0E has occurred at 0028:C0011E36 in VXD VMM(01) + 00010E36. The current application will be terminated.</p>
-      <ul className="list-disc pl-8 mb-4 space-y-2">
-        <li>Press any key to terminate the current application.</li>
-        <li>Press CTRL+ALT+DEL again to restart your computer. You will lose any unsaved information in all applications.</li>
-      </ul>
-      <p className="text-center mt-8">Press any key to continue _</p>
     </div>
   );
 }
