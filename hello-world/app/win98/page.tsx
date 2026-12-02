@@ -25,6 +25,13 @@ import DefragWindow from './components/DefragWindow';
 import ImagingWindow from './components/ImagingWindow';
 import RetroCamWindow from './components/RetroCamWindow';
 import SystemMonitorWindow, { RunningAppItem } from './components/SystemMonitorWindow';
+import {
+  OsEdition,
+  getZorinWallpaperStyle,
+  ZorinLogo,
+  ModernAppIcon,
+  OsUpgradeOverlay,
+} from './components/OsThemeAssets';
 
 type WindowId =
   | 'explorer'
@@ -67,99 +74,159 @@ const ALL_WINDOWS: WindowId[] = [
   'sysmon',
 ];
 
+const WINDOW_LABELS: Record<WindowId, string> = {
+  explorer: 'マイ コンピュータ',
+  notepad: 'メモ帳',
+  clock: 'クロック',
+  calc: '電卓',
+  paint: 'ペイント',
+  media: 'Media Player',
+  ie: 'Internet Explorer',
+  pomodoro: '集中タイマー',
+  sticky: 'ToDo・付箋',
+  powertoys: 'PowerToys 98',
+  calendar: 'カレンダー',
+  msdos: 'MS-DOS プロンプト',
+  minesweeper: 'マインスイーパー',
+  display: '画面のプロパティ',
+  defrag: 'ディスク デフラグ',
+  imaging: 'イメージング',
+  retrocam: 'レトロカメラ 98',
+  sysmon: 'システム モニタ',
+};
+
+const DESKTOP_ICONS: { id: WindowId; label: string; win98Icon: string }[] = [
+  {
+    id: 'explorer',
+    label: 'マイ コンピュータ',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/computer_explorer-5.png',
+  },
+  {
+    id: 'notepad',
+    label: 'メモ帳',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/notepad-2.png',
+  },
+  {
+    id: 'clock',
+    label: 'クロック',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/time_and_date-0.png',
+  },
+  {
+    id: 'calc',
+    label: '電卓',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/calculator-0.png',
+  },
+  {
+    id: 'paint',
+    label: 'ペイント',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/paint_file-2.png',
+  },
+  {
+    id: 'media',
+    label: 'Media Player',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/media_player-1.png',
+  },
+  {
+    id: 'ie',
+    label: 'Internet',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/msie1-2.png',
+  },
+  {
+    id: 'pomodoro',
+    label: '集中タイマー',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/time_and_date-1.png',
+  },
+  {
+    id: 'sticky',
+    label: 'ToDo・付箋',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/notepad_file-2.png',
+  },
+  {
+    id: 'powertoys',
+    label: 'PowerToys',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/settings_gear-1.png',
+  },
+  {
+    id: 'calendar',
+    label: 'カレンダー',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/calendar-0.png',
+  },
+  {
+    id: 'msdos',
+    label: 'MS-DOS',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/console_prompt-0.png',
+  },
+  {
+    id: 'minesweeper',
+    label: 'マインスイーパー',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/minesweeper-0.png',
+  },
+  {
+    id: 'display',
+    label: '画面のプロパティ',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/display_properties-2.png',
+  },
+  {
+    id: 'defrag',
+    label: 'ディスク デフラグ',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/hard_disk_drive-2.png',
+  },
+  {
+    id: 'imaging',
+    label: 'イメージング',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/kodak_imaging-0.png',
+  },
+  {
+    id: 'retrocam',
+    label: 'レトロカメラ',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/camera-0.png',
+  },
+  {
+    id: 'sysmon',
+    label: 'システム モニタ',
+    win98Icon: 'https://win98icons.alexmeub.com/icons/png/system_monitor-0.png',
+  },
+];
+
+const INITIAL_FLAGS: Record<WindowId, boolean> = {
+  explorer: false,
+  notepad: false,
+  clock: false,
+  calc: false,
+  paint: false,
+  media: false,
+  ie: false,
+  pomodoro: false,
+  sticky: false,
+  powertoys: false,
+  calendar: false,
+  msdos: false,
+  minesweeper: false,
+  display: false,
+  defrag: false,
+  imaging: false,
+  retrocam: false,
+  sysmon: false,
+};
+
 export default function Win98DesktopPage() {
   const [isOpen, setIsOpen] = useState<Record<WindowId, boolean>>({
+    ...INITIAL_FLAGS,
     explorer: true,
-    notepad: false,
-    clock: false,
-    calc: false,
-    paint: false,
-    media: false,
-    ie: false,
-    pomodoro: false,
-    sticky: false,
-    powertoys: false,
-    calendar: false,
-    msdos: false,
-    minesweeper: false,
-    display: false,
-    defrag: false,
-    imaging: false,
-    retrocam: false,
-    sysmon: false,
   });
-
-  const [isMinimized, setIsMinimized] = useState<Record<WindowId, boolean>>({
-    explorer: false,
-    notepad: false,
-    clock: false,
-    calc: false,
-    paint: false,
-    media: false,
-    ie: false,
-    pomodoro: false,
-    sticky: false,
-    powertoys: false,
-    calendar: false,
-    msdos: false,
-    minesweeper: false,
-    display: false,
-    defrag: false,
-    imaging: false,
-    retrocam: false,
-    sysmon: false,
-  });
-
-  const [isMaximized, setIsMaximized] = useState<Record<WindowId, boolean>>({
-    explorer: false,
-    notepad: false,
-    clock: false,
-    calc: false,
-    paint: false,
-    media: false,
-    ie: false,
-    pomodoro: false,
-    sticky: false,
-    powertoys: false,
-    calendar: false,
-    msdos: false,
-    minesweeper: false,
-    display: false,
-    defrag: false,
-    imaging: false,
-    retrocam: false,
-    sysmon: false,
-  });
+  const [isMinimized, setIsMinimized] = useState<Record<WindowId, boolean>>({ ...INITIAL_FLAGS });
+  const [isMaximized, setIsMaximized] = useState<Record<WindowId, boolean>>({ ...INITIAL_FLAGS });
 
   const [zOrder, setZOrder] = useState<WindowId[]>(['explorer']);
   const [isStartOpen, setIsStartOpen] = useState(false);
   const [isBsod, setIsBsod] = useState(false);
   const [notepadData, setNotepadData] = useState<{ fileName?: string; content?: string }>({});
   const [taskbarTime, setTaskbarTime] = useState<string>('');
+
   const [desktopSettings, setDesktopSettings] = useState<DesktopThemeSettings>(DEFAULT_DESKTOP_SETTINGS);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
-
-  // 保存されたデスクトップテーマ設定の読み込み
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem('win98_desktop_theme');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        setDesktopSettings({ ...DEFAULT_DESKTOP_SETTINGS, ...parsed });
-      }
-    } catch {
-      // 読み込み失敗時はデフォルト値を使用
-    }
-  }, []);
-
-  const handleApplyDesktopSettings = (nextSettings: DesktopThemeSettings) => {
-    setDesktopSettings(nextSettings);
-    try {
-      localStorage.setItem('win98_desktop_theme', JSON.stringify(nextSettings));
-    } catch {
-      // 保存失敗時は無視
-    }
-  };
+  const [osEdition, setOsEdition] = useState<OsEdition>('win98');
+  const [upgradingTo, setUpgradingTo] = useState<OsEdition | null>(null);
 
   const nodeRefs: Record<WindowId, React.RefObject<HTMLDivElement | null>> = {
     explorer: useRef<HTMLDivElement>(null),
@@ -179,45 +246,25 @@ export default function Win98DesktopPage() {
     defrag: useRef<HTMLDivElement>(null),
     imaging: useRef<HTMLDivElement>(null),
     retrocam: useRef<HTMLDivElement>(null),
-    sysmon: useRef<HTMLDivElement>(null)
+    sysmon: useRef<HTMLDivElement>(null),
   };
 
-  const WINDOW_LABELS: Record<WindowId, string> = {
-    explorer: 'マイ コンピュータ',
-    notepad: 'メモ帳',
-    clock: 'クロック',
-    calc: '電卓',
-    paint: 'ペイント',
-    media: 'Windows Media Player',
-    ie: 'Microsoft Internet Explorer',
-    pomodoro: '集中タイマー 98',
-    sticky: 'ToDo ＆ 付箋メモ 98',
-    powertoys: 'PowerToys 98',
-    calendar: 'カレンダー ＆ スケジュール帳 98',
-    msdos: 'MS-DOS プロンプト',
-    minesweeper: 'マインスイーパー',
-    display: '画面のプロパティ',
-    defrag: 'ディスク デフラグ',
-    imaging: 'イメージング',
-    retrocam: '平成レトロカメラ 98',
-    sysmon: 'システム モニタ ＆ タスク マネージャー',
-  };
-
-  const runningAppsList: RunningAppItem[] = ALL_WINDOWS.filter((id) => isOpen[id]).map((id) => ({
-    id,
-    title: WINDOW_LABELS[id],
-    isMinimized: isMinimized[id],
-  }));
-
-  const minimizeAllWindows = () => {
-    setIsMinimized((prev) => {
-      const next = { ...prev };
-      ALL_WINDOWS.forEach((id) => {
-        if (isOpen[id]) next[id] = true;
-      });
-      return next;
-    });
-  };
+  // 保存済みデスクトップ設定＆OSエディションの読み込み
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem('win98_desktop_theme');
+      if (savedTheme) {
+        const parsed = JSON.parse(savedTheme);
+        setDesktopSettings({ ...DEFAULT_DESKTOP_SETTINGS, ...parsed });
+      }
+      const savedOs = localStorage.getItem('win98_os_edition');
+      if (savedOs === 'zorin' || savedOs === 'win98') {
+        setOsEdition(savedOs);
+      }
+    } catch {
+      // 読み込み失敗時はデフォルト値を使用
+    }
+  }, []);
 
   // タスクバー時計の更新
   useEffect(() => {
@@ -232,6 +279,32 @@ export default function Win98DesktopPage() {
     return () => clearInterval(timer);
   }, []);
 
+  const handleApplyDesktopSettings = (nextSettings: DesktopThemeSettings) => {
+    setDesktopSettings(nextSettings);
+    try {
+      localStorage.setItem('win98_desktop_theme', JSON.stringify(nextSettings));
+    } catch {
+      // 無視
+    }
+  };
+
+  const triggerOsEditionChange = (nextEdition: OsEdition) => {
+    setIsStartOpen(false);
+    setContextMenu(null);
+    setUpgradingTo(nextEdition);
+  };
+
+  const handleCompleteUpgrade = () => {
+    if (!upgradingTo) return;
+    setOsEdition(upgradingTo);
+    try {
+      localStorage.setItem('win98_os_edition', upgradingTo);
+    } catch {
+      // 無視
+    }
+    setUpgradingTo(null);
+  };
+
   // 最前面ウィンドウ判定
   const activeWindow = [...zOrder].reverse().find((id) => isOpen[id] && !isMinimized[id]) || null;
 
@@ -240,10 +313,14 @@ export default function Win98DesktopPage() {
   };
 
   const openWindow = (id: WindowId) => {
+    if (id === 'notepad') {
+      setNotepadData((prev) => prev);
+    }
     setIsOpen((prev) => ({ ...prev, [id]: true }));
     setIsMinimized((prev) => ({ ...prev, [id]: false }));
     focusWindow(id);
     setIsStartOpen(false);
+    setContextMenu(null);
   };
 
   const closeWindow = (e: React.MouseEvent, id: WindowId) => {
@@ -264,6 +341,16 @@ export default function Win98DesktopPage() {
     focusWindow(id);
   };
 
+  const minimizeAllWindows = () => {
+    setIsMinimized((prev) => {
+      const next = { ...prev };
+      ALL_WINDOWS.forEach((id) => {
+        if (isOpen[id]) next[id] = true;
+      });
+      return next;
+    });
+  };
+
   const handleTaskbarClick = (id: WindowId) => {
     if (isMinimized[id]) {
       setIsMinimized((prev) => ({ ...prev, [id]: false }));
@@ -275,10 +362,14 @@ export default function Win98DesktopPage() {
     }
   };
 
-  // エクスプローラー等からのアプリ・ファイル起動
+  // エクスプローラー・MS-DOS 等からのアプリ・ファイル起動
   const handleOpenFile = (appName: TargetAppName, fileInfo?: { name: string; content?: string }) => {
     if (appName === 'bsod') {
       setIsBsod(true);
+      return;
+    }
+    if (appName === 'upgrade_os') {
+      triggerOsEditionChange(osEdition === 'win98' ? 'zorin' : 'win98');
       return;
     }
     if (appName === 'notepad') {
@@ -289,225 +380,94 @@ export default function Win98DesktopPage() {
     }
   };
 
-  const getZ = (id: WindowId) => {
+  const getWindowZIndex = (id: WindowId): React.CSSProperties => {
     const idx = zOrder.indexOf(id);
-    const zClasses = [
-      'z-20',
-      'z-20',
-      'z-30',
-      'z-30',
-      'z-30',
-      'z-40',
-      'z-40',
-      'z-40',
-      'z-50',
-      'z-50',
-      'z-50',
-    ];
-    return idx === -1 ? 'z-20' : zClasses[Math.min(idx, zClasses.length - 1)];
+    return { zIndex: 20 + (idx === -1 ? 0 : idx) };
   };
 
-const getTitleBarClass = (id: WindowId) =>
-    activeWindow === id
+  const getTitleBarClass = (id: WindowId) => {
+    if (osEdition === 'zorin') {
+      return activeWindow === id
+        ? 'bg-gradient-to-r from-[#0f172a] via-[#1e3a8a] to-[#0284c7] text-white'
+        : 'bg-[#334155]/90 text-slate-200';
+    }
+    return activeWindow === id
       ? 'bg-gradient-to-r from-[#000080] to-[#1084d0] text-white'
       : 'bg-[#808080] text-[#c0c0c0]';
+  };
 
   const getTaskbarClass = (id: WindowId) =>
     activeWindow === id && !isMinimized[id] ? 'win98-border-active bg-[#dfdfdf]' : 'win98-border';
 
+  const maximizedBoundsClass =
+    osEdition === 'zorin' ? 'inset-x-0 top-0 bottom-[48px]' : 'inset-x-0 top-0 bottom-[28px]';
+
+  const runningAppsList: RunningAppItem[] = ALL_WINDOWS.filter((id) => isOpen[id]).map((id) => ({
+    id,
+    title: WINDOW_LABELS[id],
+    isMinimized: isMinimized[id],
+  }));
+
   return (
     <main
-      style={getDesktopBackgroundStyle(desktopSettings)}
+      data-os-theme={osEdition}
+      style={osEdition === 'zorin' ? getZorinWallpaperStyle() : getDesktopBackgroundStyle(desktopSettings)}
       onClick={() => {
         if (isStartOpen) setIsStartOpen(false);
         if (contextMenu) setContextMenu(null);
       }}
       onContextMenu={(e) => {
-        // デスクトップ背景自体を右クリックしたときだけメニューを開く
         if (e.target === e.currentTarget) {
           e.preventDefault();
           setIsStartOpen(false);
           setContextMenu({ x: e.clientX, y: e.clientY });
         }
       }}
-      className="relative w-screen h-screen overflow-hidden select-none font-sans"
+      className="relative w-screen h-screen overflow-hidden select-none font-sans transition-colors duration-300"
     >
       {/* デスクトップアイコン一覧（下端で右列へ自動折り返し） */}
-      <div className="p-3 flex flex-col flex-wrap content-start gap-y-4 gap-x-2 h-[calc(100vh-36px)] w-fit">
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('explorer')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/computer_explorer-5.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            マイ コンピュータ
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => {
-            setNotepadData({});
-            openWindow('notepad');
-          }}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/notepad-2.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            メモ帳
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('clock')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/time_and_date-0.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            クロック
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('calc')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/calculator-0.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            電卓
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('paint')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/paint_file-2.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            ペイント
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('media')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/media_player-1.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            Media Player
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('ie')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/msie1-2.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            Internet
-          </span>
-        </div>
-
-
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('pomodoro')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/time_and_date-1.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            集中タイマー
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('sticky')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/notepad_file-2.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            ToDo・付箋
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('powertoys')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/settings_gear-1.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            PowerToys
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('calendar')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/calendar-0.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            カレンダー
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('msdos')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/console_prompt-0.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            MS-DOS
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('minesweeper')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/minesweeper-0.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            マインスイーパー
-          </span>
-        </div>
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('defrag')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/hard_disk_drive-2.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            ディスク デフラグ
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('imaging')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/kodak_imaging-0.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            イメージング
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('retrocam')}
-        >
-          <div className="w-10 h-10 bg-[url('https://win98icons.alexmeub.com/icons/png/camera-0.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            レトロカメラ
-          </span>
-        </div>
-
-        <div
-          className="w-[72px] flex flex-col items-center cursor-pointer group"
-          onClick={() => openWindow('sysmon')}
-        >
-          <div className="w-10 h-10 bg-[url('https://windowsicons.alexmeub.com/icons/win98/png/sysmon_1000.png')] bg-contain bg-no-repeat mb-1"></div>
-          <span className="text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]">
-            システム モニタ
-          </span>
-        </div>
-
+      <div
+        onContextMenu={(e) => {
+          if (e.target === e.currentTarget) {
+            e.preventDefault();
+            setIsStartOpen(false);
+            setContextMenu({ x: e.clientX, y: e.clientY });
+          }
+        }}
+        className={`p-3 flex flex-col flex-wrap content-start gap-y-3 gap-x-2 w-fit ${
+          osEdition === 'zorin' ? 'h-[calc(100vh-54px)]' : 'h-[calc(100vh-36px)]'
+        }`}
+      >
+        {DESKTOP_ICONS.map((item) => (
+          <div
+            key={item.id}
+            onClick={() => {
+              if (item.id === 'notepad') setNotepadData({});
+              openWindow(item.id);
+            }}
+            className={`w-[76px] flex flex-col items-center cursor-pointer group ${
+              osEdition === 'zorin' ? 'p-1.5 rounded-xl hover:bg-white/15 transition-colors' : ''
+            }`}
+          >
+            {osEdition === 'zorin' ? (
+              <ModernAppIcon appId={item.id} className="w-11 h-11 mb-1" />
+            ) : (
+              <div
+                style={{ backgroundImage: `url('${item.win98Icon}')` }}
+                className="w-10 h-10 bg-contain bg-no-repeat mb-1"
+              />
+            )}
+            <span
+              className={
+                osEdition === 'zorin'
+                  ? 'text-white text-[11px] font-medium px-1.5 py-0.5 rounded-md text-center drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] leading-tight'
+                  : 'text-white text-xs group-hover:bg-[#000080] group-hover:border-dotted group-hover:border-[1px] px-1 text-center py-[2px]'
+              }
+            >
+              {item.label}
+            </span>
+          </div>
+        ))}
       </div>
 
       {/* === 各アプリケーションウィンドウ === */}
@@ -515,9 +475,10 @@ const getTitleBarClass = (id: WindowId) =>
       {/* 1. マイ コンピュータ（エクスプローラー） */}
       {isOpen.explorer && (
         <div
+          style={getWindowZIndex('explorer')}
           className={`${isMinimized.explorer ? 'hidden' : ''} ${
-            isMaximized.explorer ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[6%] left-[12%]'
-          } absolute ${getZ('explorer')}`}
+            isMaximized.explorer ? maximizedBoundsClass : 'top-[6%] left-[12%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -527,7 +488,7 @@ const getTitleBarClass = (id: WindowId) =>
             position={isMaximized.explorer ? { x: 0, y: 0 } : undefined}
           >
             <div ref={nodeRefs.explorer} className={isMaximized.explorer ? 'w-full h-full' : ''}>
-            <ExplorerWindow
+              <ExplorerWindow
                 onClose={(e) => closeWindow(e, 'explorer')}
                 onFocus={() => focusWindow('explorer')}
                 zIndexClass=""
@@ -545,9 +506,10 @@ const getTitleBarClass = (id: WindowId) =>
       {/* 2. メモ帳 */}
       {isOpen.notepad && (
         <div
+          style={getWindowZIndex('notepad')}
           className={`${isMinimized.notepad ? 'hidden' : ''} ${
-            isMaximized.notepad ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[10%] left-[20%]'
-          } absolute ${getZ('notepad')}`}
+            isMaximized.notepad ? maximizedBoundsClass : 'top-[10%] left-[20%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -575,7 +537,10 @@ const getTitleBarClass = (id: WindowId) =>
 
       {/* 3. クロック */}
       {isOpen.clock && (
-        <div className={`${isMinimized.clock ? 'hidden' : ''} absolute top-[15%] left-[55%] ${getZ('clock')}`}>
+        <div
+          style={getWindowZIndex('clock')}
+          className={`${isMinimized.clock ? 'hidden' : ''} absolute top-[15%] left-[55%]`}
+        >
           <Draggable handle=".handle" nodeRef={nodeRefs.clock} onStart={() => focusWindow('clock')}>
             <div ref={nodeRefs.clock}>
               <ClockWindow
@@ -592,7 +557,10 @@ const getTitleBarClass = (id: WindowId) =>
 
       {/* 4. 電卓 */}
       {isOpen.calc && (
-        <div className={`${isMinimized.calc ? 'hidden' : ''} absolute top-[18%] left-[48%] ${getZ('calc')}`}>
+        <div
+          style={getWindowZIndex('calc')}
+          className={`${isMinimized.calc ? 'hidden' : ''} absolute top-[18%] left-[48%]`}
+        >
           <Draggable handle=".handle" nodeRef={nodeRefs.calc} onStart={() => focusWindow('calc')}>
             <div ref={nodeRefs.calc}>
               <CalculatorWindow
@@ -610,9 +578,10 @@ const getTitleBarClass = (id: WindowId) =>
       {/* 5. ペイント */}
       {isOpen.paint && (
         <div
+          style={getWindowZIndex('paint')}
           className={`${isMinimized.paint ? 'hidden' : ''} ${
-            isMaximized.paint ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[8%] left-[18%]'
-          } absolute ${getZ('paint')}`}
+            isMaximized.paint ? maximizedBoundsClass : 'top-[8%] left-[18%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -639,9 +608,10 @@ const getTitleBarClass = (id: WindowId) =>
       {/* 6. Windows Media Player */}
       {isOpen.media && (
         <div
+          style={getWindowZIndex('media')}
           className={`${isMinimized.media ? 'hidden' : ''} ${
-            isMaximized.media ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[14%] left-[30%]'
-          } absolute ${getZ('media')}`}
+            isMaximized.media ? maximizedBoundsClass : 'top-[14%] left-[30%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -668,9 +638,10 @@ const getTitleBarClass = (id: WindowId) =>
       {/* 7. Internet Explorer */}
       {isOpen.ie && (
         <div
+          style={getWindowZIndex('ie')}
           className={`${isMinimized.ie ? 'hidden' : ''} ${
-            isMaximized.ie ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[5%] left-[15%]'
-          } absolute ${getZ('ie')}`}
+            isMaximized.ie ? maximizedBoundsClass : 'top-[5%] left-[15%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -696,7 +667,10 @@ const getTitleBarClass = (id: WindowId) =>
 
       {/* 8. 集中タイマー（ポモドーロ） */}
       {isOpen.pomodoro && (
-        <div className={`${isMinimized.pomodoro ? 'hidden' : ''} absolute top-[14%] left-[42%] ${getZ('pomodoro')}`}>
+        <div
+          style={getWindowZIndex('pomodoro')}
+          className={`${isMinimized.pomodoro ? 'hidden' : ''} absolute top-[14%] left-[42%]`}
+        >
           <Draggable handle=".handle" nodeRef={nodeRefs.pomodoro} onStart={() => focusWindow('pomodoro')}>
             <div ref={nodeRefs.pomodoro}>
               <PomodoroWindow
@@ -714,9 +688,10 @@ const getTitleBarClass = (id: WindowId) =>
       {/* 9. ToDo ＆ 付箋メモ */}
       {isOpen.sticky && (
         <div
+          style={getWindowZIndex('sticky')}
           className={`${isMinimized.sticky ? 'hidden' : ''} ${
-            isMaximized.sticky ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[16%] left-[38%]'
-          } absolute ${getZ('sticky')}`}
+            isMaximized.sticky ? maximizedBoundsClass : 'top-[16%] left-[38%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -743,9 +718,10 @@ const getTitleBarClass = (id: WindowId) =>
       {/* 10. PowerToys 98 */}
       {isOpen.powertoys && (
         <div
+          style={getWindowZIndex('powertoys')}
           className={`${isMinimized.powertoys ? 'hidden' : ''} ${
-            isMaximized.powertoys ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[12%] left-[32%]'
-          } absolute ${getZ('powertoys')}`}
+            isMaximized.powertoys ? maximizedBoundsClass : 'top-[12%] left-[32%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -772,9 +748,10 @@ const getTitleBarClass = (id: WindowId) =>
       {/* 11. カレンダー ＆ スケジュール帳 */}
       {isOpen.calendar && (
         <div
+          style={getWindowZIndex('calendar')}
           className={`${isMinimized.calendar ? 'hidden' : ''} ${
-            isMaximized.calendar ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[13%] left-[28%]'
-          } absolute ${getZ('calendar')}`}
+            isMaximized.calendar ? maximizedBoundsClass : 'top-[13%] left-[28%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -801,9 +778,10 @@ const getTitleBarClass = (id: WindowId) =>
       {/* 12. MS-DOS プロンプト */}
       {isOpen.msdos && (
         <div
+          style={getWindowZIndex('msdos')}
           className={`${isMinimized.msdos ? 'hidden' : ''} ${
-            isMaximized.msdos ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[11%] left-[24%]'
-          } absolute ${getZ('msdos')}`}
+            isMaximized.msdos ? maximizedBoundsClass : 'top-[11%] left-[24%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -830,7 +808,10 @@ const getTitleBarClass = (id: WindowId) =>
 
       {/* 13. マインスイーパー */}
       {isOpen.minesweeper && (
-        <div className={`${isMinimized.minesweeper ? 'hidden' : ''} absolute top-[12%] left-[34%] ${getZ('minesweeper')}`}>
+        <div
+          style={getWindowZIndex('minesweeper')}
+          className={`${isMinimized.minesweeper ? 'hidden' : ''} absolute top-[12%] left-[34%]`}
+        >
           <Draggable handle=".handle" nodeRef={nodeRefs.minesweeper} onStart={() => focusWindow('minesweeper')}>
             <div ref={nodeRefs.minesweeper}>
               <MinesweeperWindow
@@ -845,12 +826,37 @@ const getTitleBarClass = (id: WindowId) =>
         </div>
       )}
 
+      {/* 14. 画面のプロパティ */}
+      {isOpen.display && (
+        <div
+          style={getWindowZIndex('display')}
+          className={`${isMinimized.display ? 'hidden' : ''} absolute top-[10%] left-[35%]`}
+        >
+          <Draggable handle=".handle" nodeRef={nodeRefs.display} onStart={() => focusWindow('display')}>
+            <div ref={nodeRefs.display}>
+              <DisplayPropertiesWindow
+                onClose={(e) => closeWindow(e, 'display')}
+                onFocus={() => focusWindow('display')}
+                zIndexClass=""
+                titleBarClass={getTitleBarClass('display')}
+                currentSettings={desktopSettings}
+                onApplySettings={handleApplyDesktopSettings}
+                onMinimize={(e) => minimizeWindow(e, 'display')}
+                osEdition={osEdition}
+                onToggleOsEdition={() => triggerOsEditionChange(osEdition === 'win98' ? 'zorin' : 'win98')}
+              />
+            </div>
+          </Draggable>
+        </div>
+      )}
+
       {/* 15. ディスク デフラグ */}
       {isOpen.defrag && (
         <div
+          style={getWindowZIndex('defrag')}
           className={`${isMinimized.defrag ? 'hidden' : ''} ${
-            isMaximized.defrag ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[12%] left-[26%]'
-          } absolute ${getZ('defrag')}`}
+            isMaximized.defrag ? maximizedBoundsClass : 'top-[12%] left-[26%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -874,12 +880,13 @@ const getTitleBarClass = (id: WindowId) =>
         </div>
       )}
 
-{/* イメージング */}
+      {/* 16. イメージング */}
       {isOpen.imaging && (
         <div
+          style={getWindowZIndex('imaging')}
           className={`${isMinimized.imaging ? 'hidden' : ''} ${
-            isMaximized.imaging ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[9%] left-[20%]'
-          } absolute ${getZ('imaging')}`}
+            isMaximized.imaging ? maximizedBoundsClass : 'top-[9%] left-[20%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -903,12 +910,13 @@ const getTitleBarClass = (id: WindowId) =>
         </div>
       )}
 
-      {/* 平成レトロカメラ 98 */}
+      {/* 17. 平成レトロカメラ 98 */}
       {isOpen.retrocam && (
         <div
+          style={getWindowZIndex('retrocam')}
           className={`${isMinimized.retrocam ? 'hidden' : ''} ${
-            isMaximized.retrocam ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[10%] left-[24%]'
-          } absolute ${getZ('retrocam')}`}
+            isMaximized.retrocam ? maximizedBoundsClass : 'top-[10%] left-[24%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -932,12 +940,13 @@ const getTitleBarClass = (id: WindowId) =>
         </div>
       )}
 
-      {/* システム モニタ ＆ タスク マネージャー */}
+      {/* 18. システム モニタ ＆ タスク マネージャー */}
       {isOpen.sysmon && (
         <div
+          style={getWindowZIndex('sysmon')}
           className={`${isMinimized.sysmon ? 'hidden' : ''} ${
-            isMaximized.sysmon ? 'inset-x-0 top-0 bottom-[28px]' : 'top-[12%] left-[30%]'
-          } absolute ${getZ('sysmon')}`}
+            isMaximized.sysmon ? maximizedBoundsClass : 'top-[12%] left-[30%]'
+          } absolute`}
         >
           <Draggable
             handle=".handle"
@@ -966,68 +975,294 @@ const getTitleBarClass = (id: WindowId) =>
         </div>
       )}
 
-      {/* デスクトップ右クリックコンテキストメニュー */}
+      {/* === デスクトップ右クリックメニュー === */}
       {contextMenu && (
         <div
           onClick={(e) => e.stopPropagation()}
           style={{ top: contextMenu.y, left: contextMenu.x }}
-          className="fixed w-[165px] win98-border bg-[#c0c0c0] p-[2px] z-[960] shadow-md text-xs text-black"
+          className={
+            osEdition === 'zorin'
+              ? 'fixed w-[210px] rounded-xl bg-slate-900/90 backdrop-blur-xl border border-white/20 p-1.5 z-[960] shadow-2xl text-xs text-white'
+              : 'fixed w-[195px] win98-border bg-[#c0c0c0] p-[2px] z-[960] shadow-md text-xs text-black'
+          }
         >
           <button
             type="button"
-            onClick={() => {
-              setContextMenu(null);
-              openWindow('explorer');
-            }}
-            className="w-full text-left px-3 py-1 hover:bg-[#000080] hover:text-white"
+            onClick={() => openWindow('explorer')}
+            className={
+              osEdition === 'zorin'
+                ? 'w-full text-left px-3 py-1.5 rounded-lg hover:bg-white/15 cursor-pointer'
+                : 'w-full text-left px-3 py-1 hover:bg-[#000080] hover:text-white'
+            }
           >
             マイ コンピュータを開く
           </button>
           <button
             type="button"
             onClick={() => {
-              setContextMenu(null);
               setNotepadData({});
               openWindow('notepad');
             }}
-            className="w-full text-left px-3 py-1 hover:bg-[#000080] hover:text-white"
+            className={
+              osEdition === 'zorin'
+                ? 'w-full text-left px-3 py-1.5 rounded-lg hover:bg-white/15 cursor-pointer'
+                : 'w-full text-left px-3 py-1 hover:bg-[#000080] hover:text-white'
+            }
           >
             新規テキスト文書作成
           </button>
-          <div className="border-t border-[#808080] border-b border-b-white my-1"></div>
+          <div
+            className={
+              osEdition === 'zorin'
+                ? 'border-t border-white/15 my-1'
+                : 'border-t border-[#808080] border-b border-b-white my-1'
+            }
+          />
           <button
             type="button"
-            onClick={() => {
-              setContextMenu(null);
-              openWindow('display');
-            }}
-            className="w-full text-left px-3 py-1 hover:bg-[#000080] hover:text-white font-bold"
+            onClick={() => triggerOsEditionChange(osEdition === 'win98' ? 'zorin' : 'win98')}
+            className={
+              osEdition === 'zorin'
+                ? 'w-full text-left px-3 py-1.5 rounded-lg hover:bg-sky-500/30 text-sky-300 font-bold cursor-pointer'
+                : 'w-full text-left px-3 py-1 hover:bg-[#000080] hover:text-white font-bold text-[#000080]'
+            }
           >
-            プロパティ(R)
+            {osEdition === 'zorin' ? 'Windows 98 UIに戻す' : '✨ Zorin OS へ進化する'}
+          </button>
+          <button
+            type="button"
+            onClick={() => openWindow('display')}
+            className={
+              osEdition === 'zorin'
+                ? 'w-full text-left px-3 py-1.5 rounded-lg hover:bg-white/15 cursor-pointer'
+                : 'w-full text-left px-3 py-1 hover:bg-[#000080] hover:text-white font-bold'
+            }
+          >
+            画面のプロパティ(R)
           </button>
         </div>
       )}
 
-      {/* 14. 画面のプロパティ */}
-      {isOpen.display && (
-        <div className={`${isMinimized.display ? 'hidden' : ''} absolute top-[10%] left-[35%] ${getZ('display')}`}>
-          <Draggable handle=".handle" nodeRef={nodeRefs.display} onStart={() => focusWindow('display')}>
-            <div ref={nodeRefs.display}>
-              <DisplayPropertiesWindow
-                onClose={(e) => closeWindow(e, 'display')}
-                onFocus={() => focusWindow('display')}
-                zIndexClass=""
-                titleBarClass={getTitleBarClass('display')}
-                currentSettings={desktopSettings}
-                onApplySettings={handleApplyDesktopSettings}
-                onMinimize={(e) => minimizeWindow(e, 'display')}
-              />
+      {/* === スタートメニュー / Zorin アプリランチャー === */}
+      {isStartOpen && (
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className={
+            osEdition === 'zorin'
+              ? 'absolute bottom-[46px] left-3 w-[330px] rounded-2xl bg-slate-900/85 backdrop-blur-2xl border border-white/20 p-3 z-[900] shadow-2xl text-white'
+              : 'absolute bottom-[28px] left-0 w-[235px] win98-border bg-[#c0c0c0] p-[2px] z-[900] flex shadow-lg'
+          }
+        >
+          {osEdition === 'zorin' ? (
+            <div className="flex flex-col gap-2.5">
+              {/* ヘッダー */}
+              <div className="flex items-center justify-between px-1.5 pb-2 border-b border-white/15">
+                <div className="flex items-center gap-2">
+                  <ZorinLogo className="w-6 h-6" />
+                  <div>
+                    <div className="text-xs font-bold">Zorin OS 17 Pro</div>
+                    <div className="text-[10px] text-sky-300">Win98 互換モダン環境</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => triggerOsEditionChange('win98')}
+                  className="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[10px] font-bold cursor-pointer transition-colors"
+                >
+                  Win98 に戻す
+                </button>
+              </div>
+
+              {/* アプリアイコングリッド */}
+              <div className="grid grid-cols-3 gap-1.5 max-h-[340px] overflow-y-auto pr-1">
+                {DESKTOP_ICONS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      if (item.id === 'notepad') setNotepadData({});
+                      openWindow(item.id);
+                    }}
+                    className="flex flex-col items-center gap-1 p-2 rounded-xl hover:bg-white/15 transition-colors cursor-pointer"
+                  >
+                    <ModernAppIcon appId={item.id} className="w-9 h-9" />
+                    <span className="text-[10px] text-center leading-tight line-clamp-1">{item.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              {/* フッター電源アクション */}
+              <div className="pt-2 border-t border-white/15 flex justify-between items-center px-1">
+                <button
+                  type="button"
+                  onClick={() => openWindow('display')}
+                  className="text-[11px] text-slate-300 hover:text-white cursor-pointer"
+                >
+                  設定・外観
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsStartOpen(false);
+                    setIsBsod(true);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-red-500/25 hover:bg-red-500/40 text-red-200 text-[11px] font-bold cursor-pointer"
+                >
+                  システム終了
+                </button>
+              </div>
             </div>
-          </Draggable>
+          ) : (
+            <>
+              {/* 左側縦帯ロゴ */}
+              <div className="w-6 bg-gradient-to-t from-[#000080] to-[#1084d0] flex items-end justify-center pb-2">
+                <span
+                  className="text-white font-bold text-xs tracking-widest"
+                  style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
+                >
+                  Windows<span className="font-normal">98</span>
+                </span>
+              </div>
+
+              {/* Win98 スタートメニュー一覧 */}
+              <div className="flex-1 flex flex-col text-xs text-black py-1 max-h-[80vh] overflow-y-auto">
+                <button
+                  onClick={() => triggerOsEditionChange('zorin')}
+                  className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left font-bold text-[#000080]"
+                >
+                  <ZorinLogo className="w-4 h-4 flex-shrink-0" />
+                  <span>Zorin OS へ進化...</span>
+                </button>
+
+                <div className="border-t border-[#808080] border-b border-b-white my-1" />
+
+                {DESKTOP_ICONS.map((item) => (
+                  <button
+                    key={item.id}
+                    onClick={() => {
+                      if (item.id === 'notepad') setNotepadData({});
+                      openWindow(item.id);
+                    }}
+                    className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
+                  >
+                    <img src={item.win98Icon} className="w-5 h-5 flex-shrink-0" alt="" />
+                    <span className="truncate">{WINDOW_LABELS[item.id]}</span>
+                  </button>
+                ))}
+
+                <div className="border-t border-[#808080] border-b border-b-white my-1" />
+
+                <button
+                  onClick={() => {
+                    setIsStartOpen(false);
+                    setIsBsod(true);
+                  }}
+                  className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
+                >
+                  <img
+                    src="https://win98icons.alexmeub.com/icons/png/shut_down_normal-4.png"
+                    className="w-5 h-5 flex-shrink-0"
+                    alt=""
+                  />
+                  Windows の終了...
+                </button>
+              </div>
+            </>
+          )}
         </div>
       )}
 
-      {/* CRTモニター走査線オーバーレイ */}
+      {/* === タスクバー / Zorin フローティングパネル === */}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={
+          osEdition === 'zorin'
+            ? 'absolute bottom-2 inset-x-3 h-[38px] rounded-2xl bg-slate-900/75 backdrop-blur-2xl border border-white/20 px-2 py-1 flex items-center justify-between z-[950] shadow-xl'
+            : 'absolute bottom-0 inset-x-0 h-[28px] win98-border bg-[#c0c0c0] px-1 py-[2px] flex items-center justify-between z-[950]'
+        }
+      >
+        <div className="flex items-center gap-1.5 h-full overflow-x-auto flex-1 pr-1">
+          {/* スタート / Zorin ボタン */}
+          <button
+            onClick={() => setIsStartOpen((prev) => !prev)}
+            className={
+              osEdition === 'zorin'
+                ? `h-full px-3 rounded-xl flex items-center gap-1.5 font-bold text-xs text-white flex-shrink-0 transition-colors cursor-pointer ${
+                    isStartOpen ? 'bg-sky-500/40' : 'hover:bg-white/15'
+                  }`
+                : `h-full px-2 flex items-center gap-1 font-bold text-xs text-black flex-shrink-0 ${
+                    isStartOpen ? 'win98-border-active bg-[#dfdfdf]' : 'win98-border'
+                  }`
+            }
+          >
+            {osEdition === 'zorin' ? (
+              <>
+                <ZorinLogo className="w-4 h-4" />
+                <span>Zorin</span>
+              </>
+            ) : (
+              <>
+                <img src="https://win98icons.alexmeub.com/icons/png/windows-0.png" className="w-4 h-4" alt="" />
+                <span>スタート</span>
+              </>
+            )}
+          </button>
+
+          {osEdition === 'win98' && (
+            <div className="w-[2px] h-4 bg-[#808080] border-r border-white mx-0.5 flex-shrink-0" />
+          )}
+
+          {/* 開いているウィンドウのタスクボタン */}
+          {ALL_WINDOWS.filter((id) => isOpen[id]).map((id) => {
+            const iconInfo = DESKTOP_ICONS.find((d) => d.id === id);
+            return (
+              <button
+                key={id}
+                onClick={() => handleTaskbarClick(id)}
+                className={
+                  osEdition === 'zorin'
+                    ? `h-full px-2.5 rounded-xl flex items-center gap-1.5 text-white text-[11px] font-medium max-w-[135px] truncate flex-shrink-0 transition-all cursor-pointer ${
+                        activeWindow === id && !isMinimized[id]
+                          ? 'bg-white/25 border border-white/30 shadow-sm'
+                          : 'hover:bg-white/10 opacity-80'
+                      }`
+                    : `h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[85px] sm:w-[100px] truncate flex-shrink-0 ${getTaskbarClass(
+                        id
+                      )}`
+                }
+              >
+                {osEdition === 'zorin' ? (
+                  <ModernAppIcon appId={id} className="w-4 h-4" />
+                ) : (
+                  iconInfo && (
+                    <div
+                      style={{ backgroundImage: `url('${iconInfo.win98Icon}')` }}
+                      className="w-4 h-4 bg-contain bg-no-repeat flex-shrink-0"
+                    />
+                  )
+                )}
+                <span className="truncate">{WINDOW_LABELS[id]}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 右端タスクトレイ（時計） */}
+        <div
+          className={
+            osEdition === 'zorin'
+              ? 'h-full px-3 rounded-xl bg-white/10 flex items-center gap-2 text-white text-xs font-medium flex-shrink-0'
+              : 'h-full win98-inset px-2.5 flex items-center gap-1.5 text-black text-[11px] font-mono flex-shrink-0'
+          }
+        >
+          {osEdition === 'win98' && (
+            <img src="https://win98icons.alexmeub.com/icons/png/loudspeaker_rays-0.png" className="w-3.5 h-3.5" alt="" />
+          )}
+          <span>{taskbarTime}</span>
+        </div>
+      </div>
+
+      {/* === CRTモニター走査線オーバーレイ === */}
       {desktopSettings.crtScanlines && (
         <div
           className="pointer-events-none fixed inset-0 z-[980] opacity-25"
@@ -1038,415 +1273,10 @@ const getTitleBarClass = (id: WindowId) =>
         />
       )}
 
-      {/* === スタートメニュー === */}
-      {isStartOpen && (
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-[28px] left-0 w-[230px] win98-border bg-[#c0c0c0] p-[2px] z-[900] flex shadow-lg"
-        >
-          {/* 左側縦帯ロゴ */}
-          <div className="w-6 bg-gradient-to-t from-[#000080] to-[#1084d0] flex items-end justify-center pb-2">
-            <span
-              className="text-white font-bold text-xs tracking-widest"
-              style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-            >
-              Windows<span className="font-normal">98</span>
-            </span>
-          </div>
-
-          {/* メニュー項目一覧 */}
-          <div className="flex-1 flex flex-col text-xs text-black py-1 max-h-[80vh] overflow-y-auto">
-            <button
-              onClick={() => openWindow('explorer')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/computer_explorer-5.png" className="w-5 h-5" alt="" />
-              マイ コンピュータ
-            </button>
-            <button
-              onClick={() => {
-                setNotepadData({});
-                openWindow('notepad');
-              }}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/notepad-2.png" className="w-5 h-5" alt="" />
-              メモ帳
-            </button>
-            <button
-              onClick={() => openWindow('paint')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/paint_file-2.png" className="w-5 h-5" alt="" />
-              ペイント
-            </button>
-            <button
-              onClick={() => openWindow('calc')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/calculator-0.png" className="w-5 h-5" alt="" />
-              電卓
-            </button>
-            <button
-              onClick={() => openWindow('clock')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/time_and_date-0.png" className="w-5 h-5" alt="" />
-              クロック
-            </button>
-            <button
-              onClick={() => openWindow('media')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/media_player-1.png" className="w-5 h-5" alt="" />
-              Media Player
-            </button>
-            <button
-              onClick={() => openWindow('ie')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/msie1-2.png" className="w-5 h-5" alt="" />
-              Internet Explorer
-            </button>
-
-            <div className="border-t border-[#808080] border-b border-b-white my-1"></div>
-
-            <button
-              onClick={() => openWindow('pomodoro')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/time_and_date-1.png" className="w-5 h-5" alt="" />
-              集中タイマー
-            </button>
-            <button
-              onClick={() => openWindow('sticky')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/notepad_file-2.png" className="w-5 h-5" alt="" />
-              ToDo ＆ 付箋メモ
-            </button>
-            <button
-              onClick={() => openWindow('powertoys')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/settings_gear-1.png" className="w-5 h-5" alt="" />
-              PowerToys 98
-            </button>
-            <button
-              onClick={() => openWindow('calendar')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/calendar-0.png" className="w-5 h-5" alt="" />
-              カレンダー
-            </button>
-            <button
-              onClick={() => openWindow('msdos')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/console_prompt-0.png" className="w-5 h-5" alt="" />
-              MS-DOS プロンプト
-            </button>
-            <button
-              onClick={() => openWindow('minesweeper')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/minesweeper-0.png" className="w-5 h-5" alt="" />
-              マインスイーパー
-            </button>
-            <button
-              onClick={() => openWindow('display')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img
-                src="https://win98icons.alexmeub.com/icons/png/display_properties-2.png"
-                className="w-5 h-5"
-                alt=""
-              />
-              画面のプロパティ
-            </button>
-
-            <button
-              onClick={() => openWindow('defrag')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img
-                src="https://win98icons.alexmeub.com/icons/png/hard_disk_drive-2.png"
-                className="w-5 h-5"
-                alt=""
-              />
-              ディスク デフラグ
-            </button>
-
-            <button
-              onClick={() => openWindow('retrocam')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/camera-0.png" className="w-5 h-5" alt="" />
-              平成レトロカメラ 98
-            </button>
-
-            <div className="border-t border-[#808080] border-b border-b-white my-1"></div>
-
-            <button
-              onClick={() => {
-                setIsStartOpen(false);
-                setIsBsod(true);
-              }}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img src="https://win98icons.alexmeub.com/icons/png/shut_down_normal-4.png" className="w-5 h-5" alt="" />
-              Windows の終了...
-            </button>
-          </div>
-        </div>
+      {/* === OS アップグレード・復元演出オーバーレイ === */}
+      {upgradingTo && (
+        <OsUpgradeOverlay targetEdition={upgradingTo} onComplete={handleCompleteUpgrade} />
       )}
-
-      {/* スタートメニュー内 */}
-            <button
-              onClick={() => openWindow('sysmon')}
-              className="flex items-center gap-2 px-3 py-1.5 hover:bg-[#000080] hover:text-white text-left"
-            >
-              <img
-                src="https://windowsicons.alexmeub.com/icons/win98/png/sysmon_1000.png"
-                className="w-5 h-5"
-                alt=""
-              />
-              システム モニタ
-            </button>
-
-      {/* === タスクバー === */}
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="absolute bottom-0 inset-x-0 h-[28px] win98-border bg-[#c0c0c0] px-1 py-[2px] flex items-center justify-between z-[950]"
-      >
-        <div className="flex items-center gap-1 h-full overflow-x-auto flex-1 pr-1">
-          {/* スタートボタン */}
-          <button
-            onClick={() => setIsStartOpen((prev) => !prev)}
-            className={`h-full px-2 flex items-center gap-1 font-bold text-xs text-black flex-shrink-0 ${
-              isStartOpen ? 'win98-border-active bg-[#dfdfdf]' : 'win98-border'
-            }`}
-          >
-            <img src="https://win98icons.alexmeub.com/icons/png/windows-0.png" className="w-4 h-4" alt="" />
-            スタート
-          </button>
-
-          <div className="w-[2px] h-4 bg-[#808080] border-r border-white mx-0.5 flex-shrink-0"></div>
-
-          {/* 開いているウィンドウのタスクボタン */}
-          {isOpen.explorer && (
-            <button
-              onClick={() => handleTaskbarClick('explorer')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[85px] sm:w-[105px] truncate flex-shrink-0 ${getTaskbarClass(
-                'explorer'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/computer_explorer-5.png')] bg-contain flex-shrink-0"></div>
-              マイ コンピ...
-            </button>
-          )}
-
-          {isOpen.notepad && (
-            <button
-              onClick={() => handleTaskbarClick('notepad')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'notepad'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/notepad-2.png')] bg-contain flex-shrink-0"></div>
-              メモ帳
-            </button>
-          )}
-
-          {isOpen.clock && (
-            <button
-              onClick={() => handleTaskbarClick('clock')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'clock'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/time_and_date-0.png')] bg-contain flex-shrink-0"></div>
-              クロック
-            </button>
-          )}
-
-          {isOpen.calc && (
-            <button
-              onClick={() => handleTaskbarClick('calc')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'calc'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/calculator-0.png')] bg-contain flex-shrink-0"></div>
-              電卓
-            </button>
-          )}
-
-          {isOpen.paint && (
-            <button
-              onClick={() => handleTaskbarClick('paint')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'paint'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/paint_file-2.png')] bg-contain flex-shrink-0"></div>
-              ペイント
-            </button>
-          )}
-
-          {isOpen.media && (
-            <button
-              onClick={() => handleTaskbarClick('media')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[85px] sm:w-[105px] truncate flex-shrink-0 ${getTaskbarClass(
-                'media'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/media_player-1.png')] bg-contain flex-shrink-0"></div>
-              Media Player
-            </button>
-          )}
-
-          {isOpen.ie && (
-            <button
-              onClick={() => handleTaskbarClick('ie')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[85px] sm:w-[105px] truncate flex-shrink-0 ${getTaskbarClass(
-                'ie'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/msie1-2.png')] bg-contain flex-shrink-0"></div>
-              Internet...
-            </button>
-          )}
-
-          {isOpen.pomodoro && (
-            <button
-              onClick={() => handleTaskbarClick('pomodoro')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'pomodoro'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/time_and_date-1.png')] bg-contain flex-shrink-0"></div>
-              集中タイ...
-            </button>
-          )}
-
-          {isOpen.sticky && (
-            <button
-              onClick={() => handleTaskbarClick('sticky')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'sticky'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/notepad_file-2.png')] bg-contain flex-shrink-0"></div>
-              ToDo・付箋
-            </button>
-          )}
-
-          {isOpen.powertoys && (
-            <button
-              onClick={() => handleTaskbarClick('powertoys')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'powertoys'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/settings_gear-1.png')] bg-contain flex-shrink-0"></div>
-              PowerToys
-            </button>
-          )}
-
-          {isOpen.calendar && (
-            <button
-              onClick={() => handleTaskbarClick('calendar')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'calendar'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/calendar-0.png')] bg-contain flex-shrink-0"></div>
-              カレンダー
-            </button>
-          )}
-
-          {isOpen.msdos && (
-            <button
-              onClick={() => handleTaskbarClick('msdos')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'msdos'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/console_prompt-0.png')] bg-contain flex-shrink-0"></div>
-              MS-DOS
-            </button>
-          )}
-
-          {isOpen.minesweeper && (
-            <button
-              onClick={() => handleTaskbarClick('minesweeper')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'minesweeper'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/minesweeper-0.png')] bg-contain flex-shrink-0"></div>
-              マインスイ...
-            </button>
-          )}
-
-          {isOpen.display && (
-            <button
-              onClick={() => handleTaskbarClick('display')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'display'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/display_properties-2.png')] bg-contain flex-shrink-0"></div>
-              画面のプロ...
-            </button>
-          )}
-          
-          {isOpen.defrag && (
-            <button
-              onClick={() => handleTaskbarClick('defrag')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'defrag'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/hard_disk_drive-2.png')] bg-contain flex-shrink-0"></div>
-              デフラグ
-            </button>
-          )}
-
-          {isOpen.retrocam && (
-            <button
-              onClick={() => handleTaskbarClick('retrocam')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'retrocam'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://win98icons.alexmeub.com/icons/png/camera-0.png')] bg-contain flex-shrink-0"></div>
-              レトロカメラ
-            </button>
-          )}
-
-          {/* タスクバー内 */}
-          {isOpen.sysmon && (
-            <button
-              onClick={() => handleTaskbarClick('sysmon')}
-              className={`h-full px-2 flex items-center gap-1 text-black text-[11px] font-bold w-[75px] sm:w-[95px] truncate flex-shrink-0 ${getTaskbarClass(
-                'sysmon'
-              )}`}
-            >
-              <div className="w-4 h-4 bg-[url('https://windowsicons.alexmeub.com/icons/win98/png/sysmon_1000.png')] bg-contain flex-shrink-0"></div>
-              システム...
-            </button>
-          )}
-
-        </div>
-
-        {/* 右端タスクトレイ（時計） */}
-        <div className="h-full win98-inset px-2.5 flex items-center gap-1.5 text-black text-[11px] font-mono flex-shrink-0">
-          <img src="https://win98icons.alexmeub.com/icons/png/loudspeaker_rays-0.png" className="w-3.5 h-3.5" alt="" />
-          <span>{taskbarTime}</span>
-        </div>
-      </div>
 
       {/* === ブルースクリーン === */}
       {isBsod && <BsodScreen onRecover={() => setIsBsod(false)} />}

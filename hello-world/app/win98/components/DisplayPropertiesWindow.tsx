@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
+import { OsEdition, ZorinLogo } from './OsThemeAssets';
 
 export type WallpaperPattern = 'none' | 'bricks' | 'checker' | 'dots' | 'clouds' | 'matrixGrid';
 
@@ -84,6 +85,8 @@ type Props = {
   currentSettings: DesktopThemeSettings;
   onApplySettings: (settings: DesktopThemeSettings) => void;
   onMinimize?: (e: React.MouseEvent) => void;
+  osEdition?: OsEdition;
+  onToggleOsEdition?: () => void;
 };
 
 type PropTab = 'background' | 'appearance' | 'effects';
@@ -116,6 +119,8 @@ export default function DisplayPropertiesWindow({
   currentSettings,
   onApplySettings,
   onMinimize,
+  osEdition = 'win98',
+  onToggleOsEdition,
 }: Props) {
   const initialSettingsRef = useRef<DesktopThemeSettings>(currentSettings);
   const [draft, setDraft] = useState<DesktopThemeSettings>(currentSettings);
@@ -150,7 +155,7 @@ export default function DisplayPropertiesWindow({
   return (
     <div
       onClick={onFocus}
-      className={`w-[390px] win98-border p-[2px] flex flex-col bg-[#c0c0c0] shadow-md select-none ${zIndexClass}`}
+      className={`w-[395px] win98-border p-[2px] flex flex-col bg-[#c0c0c0] shadow-md select-none ${zIndexClass}`}
     >
       {/* タイトルバー */}
       <div className={`flex justify-between items-center px-1 py-[2px] handle cursor-move ${titleBarClass}`}>
@@ -216,22 +221,22 @@ export default function DisplayPropertiesWindow({
       </div>
 
       {/* タブコンテンツ領域 */}
-      <div className="p-3 text-black flex flex-col gap-3">
+      <div className="p-3 text-black flex flex-col gap-2.5">
         {/* CRTミニモニタープレビュー */}
         <div className="flex flex-col items-center">
-          <div className="w-[184px] h-[132px] win98-border bg-[#dfdfdf] p-2.5 flex flex-col items-center justify-between">
+          <div className="w-[184px] h-[126px] win98-border bg-[#dfdfdf] p-2.5 flex flex-col items-center justify-between">
             {/* モニター画面枠 */}
             <div
               style={getDesktopBackgroundStyle(draft)}
-              className="w-full h-[96px] win98-inset relative overflow-hidden p-1.5"
+              className="w-full h-[90px] win98-inset relative overflow-hidden p-1.5"
             >
               {/* ミニウィンドウサンプル */}
-              <div className="w-[95px] h-[54px] win98-border bg-[#c0c0c0] p-[1px] shadow-sm ml-4 mt-2">
+              <div className="w-[95px] h-[52px] win98-border bg-[#c0c0c0] p-[1px] shadow-sm ml-4 mt-1.5">
                 <div className="bg-gradient-to-r from-[#000080] to-[#1084d0] text-white text-[7px] px-1 font-bold flex justify-between">
-                  <span>Windows 98</span>
+                  <span>{osEdition === 'zorin' ? 'Zorin OS' : 'Windows 98'}</span>
                   <span>×</span>
                 </div>
-                <div className="bg-white h-[38px] m-[1px] p-1 text-[7px] text-black">
+                <div className="bg-white h-[36px] m-[1px] p-1 text-[7px] text-black">
                   プレビュー表示
                 </div>
               </div>
@@ -257,11 +262,38 @@ export default function DisplayPropertiesWindow({
           <div className="w-24 h-2 win98-border bg-[#c0c0c0]" />
         </div>
 
+        {/* OS エディション進化 / クラシック復元ボタン */}
+        {onToggleOsEdition && (
+          <button
+            type="button"
+            onClick={onToggleOsEdition}
+            className="win98-border py-1.5 px-3 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+          >
+            {osEdition === 'zorin' ? (
+              <>
+                <img
+                  src="https://win98icons.alexmeub.com/icons/png/windows-0.png"
+                  className="w-4 h-4"
+                  alt=""
+                />
+                <span>Windows 98 クラシックUIに戻す</span>
+              </>
+            ) : (
+              <>
+                <ZorinLogo className="w-4 h-4" />
+                <span>Zorin OS モダンエディションへ進化する</span>
+              </>
+            )}
+          </button>
+        )}
+
         {/* === タブ1：背景パターン === */}
         {activeTab === 'background' && (
-          <div className="space-y-2 text-xs">
-            <div className="font-bold">壁紙・パターンの選択:</div>
-            <div className="win98-inset bg-white h-[108px] overflow-y-auto p-1 space-y-0.5">
+          <div className="space-y-1.5 text-xs">
+            <div className="font-bold">
+              壁紙・パターンの選択{osEdition === 'zorin' ? '（Win98モード時に反映）' : ''}:
+            </div>
+            <div className="win98-inset bg-white h-[100px] overflow-y-auto p-1 space-y-0.5">
               {WALLPAPER_OPTIONS.map((opt) => (
                 <button
                   key={opt.id}
@@ -280,7 +312,7 @@ export default function DisplayPropertiesWindow({
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-gray-700 min-h-[28px]">
+            <p className="text-[11px] text-gray-700 min-h-[26px]">
               {WALLPAPER_OPTIONS.find((o) => o.id === draft.pattern)?.description}
             </p>
           </div>
@@ -288,7 +320,7 @@ export default function DisplayPropertiesWindow({
 
         {/* === タブ2：デザイン（背景色・テーマ） === */}
         {activeTab === 'appearance' && (
-          <div className="space-y-2.5 text-xs">
+          <div className="space-y-2 text-xs">
             <div className="font-bold">配色プリセット:</div>
             <div className="grid grid-cols-2 gap-1">
               {COLOR_PRESETS.map((preset) => (
@@ -328,7 +360,7 @@ export default function DisplayPropertiesWindow({
 
         {/* === タブ3：効果・CRTエフェクト === */}
         {activeTab === 'effects' && (
-          <div className="space-y-3 text-xs min-h-[144px]">
+          <div className="space-y-2.5 text-xs min-h-[136px]">
             <div className="win98-inset bg-[#efefef] p-2.5 space-y-2">
               <div className="font-bold border-b border-gray-400 pb-1">表示エフェクト</div>
               <label className="flex items-start gap-2 cursor-pointer pt-1">

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 
-export type TargetAppName = 'explorer' | 'notepad' | 'clock' | 'calc' | 'paint' | 'media' | 'ie' | 'bsod' | 'pomodoro' | 'sticky' | 'powertoys' | 'calendar' | 'msdos' | 'minesweeper' | 'display' | 'defrag' | 'imaging' | 'retrocam' | 'sysmon';
+export type TargetAppName = 'explorer' | 'notepad' | 'clock' | 'calc' | 'paint' | 'media' | 'ie' | 'bsod' | 'pomodoro' | 'sticky' | 'powertoys' | 'calendar' | 'msdos' | 'minesweeper' | 'display' | 'defrag' | 'imaging' | 'retrocam' | 'sysmon' | 'upgrade_os';
 
 type ExplorerProps = {
   onClose: (e: React.MouseEvent) => void;
@@ -56,6 +56,12 @@ const initialFileSystem: Record<string, FileEntry[]> = {
       iconType: 'file_lines',
       type: 'app',
       targetApp: 'display',
+    },
+    {
+      name: 'OS.exe',
+      iconType: 'computer',
+      type: 'app',
+      targetApp: 'upgrade_os',
     },
   ],
   'C:\\': [
